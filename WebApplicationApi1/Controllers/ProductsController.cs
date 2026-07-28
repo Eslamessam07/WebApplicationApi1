@@ -20,11 +20,12 @@ namespace WebApplicationApi1.Controllers
         // Get all products
         // GET:: BaseUrl/api/products
         [HttpGet]
-        public async Task<ActionResult<IReadOnlyList<ProductDto>>> GetAllProducts(CancellationToken ct)
+        public async Task<ActionResult<PaginatedResult<ProductDto>>> GetAllProducts([FromQuery]ProductQueryParams queryParams, CancellationToken ct = default)
         {
-            var result = await _productService.GetAllProductsAsync(ct);
+            var result = await _productService.GetAllProductsAsync(queryParams, ct);
             return ToActionResult(result);
         }
+
 
         // Get product by id
         // GET:: BaseUrl/api/products/{id}

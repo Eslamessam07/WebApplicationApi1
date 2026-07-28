@@ -7,6 +7,8 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using System.Reflection.Metadata.Ecma335;
+using Ecommerce.Infrastructure.Specification;
 
 namespace Ecommerce.Infrastructure.Repositories
 {
@@ -24,11 +26,28 @@ namespace Ecommerce.Infrastructure.Repositories
         public void Add(TEntity entity)
             => dbcontext.Set<TEntity>().Add(entity);
 
+        public async Task<int> CountAsync(ISpecification<TEntity, TKey> spec, CancellationToken ct = default)
+        {
+            return await SpecificationEvaluator.CreateQuery(dbcontext.Set<TEntity>(), spec).CountAsync();
+        }
+
         public async Task<IReadOnlyList<TEntity>> GetAllAsync(CancellationToken ct = default)
             => await dbcontext.Set<TEntity>().ToListAsync();
 
+        public async Task<IReadOnlyList<TEntity>> GetAllAsync(ISpecification<TEntity, TKey> spec, CancellationToken ct = default)
+        {
+            var query = SpecificationEvaluator.CreateQuery(dbcontext.Set<TEntity>() , spec);
+            return await query.ToListAsync(ct);
+        }
+
         public async Task<TEntity?> GetByIdAsync(TKey id, CancellationToken ct = default)
             => await dbcontext.Set<TEntity>().FindAsync(id , ct);
+
+        public async Task<TEntity?> GetByIdAsync(ISpecification<TEntity, TKey> spec, CancellationToken ct = default)
+        {
+            var query = SpecificationEvaluator.CreateQuery(dbcontext.Set<TEntity>(), spec);
+            return await query.FirstOrDefaultAsync();
+        }
 
         public void Remove(TEntity entity)
             => dbcontext.Set<TEntity>().Remove(entity);
