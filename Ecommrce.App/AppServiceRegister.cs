@@ -13,6 +13,7 @@ namespace Ecommrce.App
         {
             services.AddAutoMapper(C => { } , typeof(AppServiceRegister).Assembly);
             services.AddScoped<IProductService, ProductService>();
+            services.AddScoped<IBasketService, BasketService>();
             return services;
         }
     }
